@@ -17,7 +17,8 @@ Its `reason=` says which part failed. On skyline: `docker logs --tail 5 cvmfs-ca
 
 From the LAN, `curl -sI http://cache1.hayweb.org/healthz` and
 `curl -sI http://cache1.hayweb.org/cvmfs/nix.hayweb.org/.cvmfspublished` show the same thing by hand.
-cache1 is reached by ad-hoc `ansible` from pi5, not by direct ssh.
+cache1 is reached by ad-hoc `ansible` from pi5, not by direct ssh: run the commands below as root on it
+(`ansible cache1.hayweb.org -i nb_inventory.yml -b -m shell -a '…'` from `/etc/ansible-lab-config`).
 
 ## 1. nginx or cache1 (`cache_down`)
 
@@ -43,8 +44,8 @@ nginx is up, but its fetch of the manifest from `https://minio.hayweb.org:9000/c
    check the bucket, and don't publish until you know why.
 2. On cache1: `tail /var/log/nginx/error.log` (upstream errors, TLS verify failures), and
    `getent hosts minio.hayweb.org`.
-3. From the LAN: `nix run .#verify-origin`, which checks the Origin's TLS, the bucket policy and the
-   anonymous GET.
+3. From the LAN: `nix run .#verify-origin`, which checks the Origin's TLS and that anonymous GET works and
+   listing is refused (the bucket policy, judged from those answers).
 4. MinIO itself is on filer1 (TrueNAS). Its certificate and name: `docs/runbooks/minio-cert-cutover.md`.
    The bucket and policy: `server/minio/RUNBOOK.md`.
 
