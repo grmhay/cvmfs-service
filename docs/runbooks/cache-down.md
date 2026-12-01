@@ -3,7 +3,8 @@
 Alert: **CVMFS Cache cache1 is not serving the Repository** (Grafana folder `cvmfs`, PagerDuty). The
 `cvmfs-cache-probe` container on skyline (homelab-opscontrolplane #158) fetches
 `http://cache1.hayweb.org/cvmfs/nix.hayweb.org/.cvmfspublished` every minute. The alert fires when it
-has had no good reading for 10 minutes. The manifest is never served stale, so the alert means clients
+has had no good reading for 10 minutes on two evaluations in a row (`for: 2m`), so about 12–13 minutes
+into an outage. The manifest is never served stale, so the alert means clients
 fetch nothing new right now. They keep running whatever is already in their own CVMFS caches.
 
 Its `reason=` says which part failed. On skyline: `docker logs --tail 5 cvmfs-cache-probe`.

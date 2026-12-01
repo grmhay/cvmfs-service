@@ -1,6 +1,6 @@
 # Handover
 
-State of the work as of **2026-11-28**. Design: `plans/0001-nix-over-cvmfs.md`; vocabulary: `CONTEXT.md`.
+State of the work as of **2026-12-01**. Design: `plans/0001-nix-over-cvmfs.md`; vocabulary: `CONTEXT.md`.
 The work left is the spec #23 (phases 2–5, from the canaries to the whole fleet) and its tickets #24–#34.
 
 Phases 0 and 1 are done. The Repository `nix.hayweb.org` is live: the Publisher's reconciler publishes every
@@ -20,6 +20,17 @@ every union host but logs `BUG:` lines (#50). On 2026-11-05 every manual Soak cr
 being one canary to cache Mode and back, with no hand repair, on `v0.6.4`. On 2026-11-06 every host got an
 explicit Group and Channel in NetBox (#30), and the inventory groups hosts by Group. See "Since 2026-11-06"
 and "Since 2026-10-30" below.
+
+## Since 2026-11-28
+
+This section supersedes everything below where they differ.
+
+| Item | State on 2026-12-01, 22:45Z |
+|---|---|
+| Cache alert (homelab-opscontrolplane #158) | **Done, closed.** A `cvmfs-cache-probe` stack on skyline (busybox, the whitelist probe's pattern) fetches `.cvmfspublished` through cache1 every minute. On failure it tries nginx's own `/healthz`, and it logs `status=ok revision=<n>` or `status=error reason=cache_down|upstream_failed|bad_manifest`. The Grafana rule `cvmfs-cache-down` ("CVMFS Cache cache1 is not serving the Repository", `service=cvmfs` → PagerDuty) fires on no good line in 10 min, or on no data, held for `for: 2m`. Shipped in homelab-opscontrolplane #160 and #161. Runbook `docs/runbooks/cache-down.md` (#99), organised by `reason=`. **Live test 2026-12-01:** nginx was stopped 22:14:47Z, PagerDuty triggered 22:25:10Z, nginx started 22:25:12Z, and PagerDuty resolved 22:30:10Z. The whitelist rule didn't fire. **The first deploy paged with nothing wrong** (22:07Z, resolved 22:12Z): the rule's first evaluation came 2 s after the probe's first line. Fixed by `for: 2m` (#161), so a real outage now pages at about 12–13 min |
+| pi18 and pi17: UAS quirk | pi18 had **24 hours of clean readings** with `usb-storage.quirks=174c:55aa:u` (5 checks, 2026-11-28 18:54Z to 2026-11-29 18:03Z): no reboot, 0 uas/I/O errors in dmesg and Loki, `usb-storage`. **pi17 got the same quirk on 2026-11-29** (backup `cmdline.txt.bak-2026-11-29`, reboot 51 s, clean under a 256 MiB direct write, `/nix/store` still `fuse.mergerfs`). pi17 is primary DNS, so its 50.x resolvers were out for about a minute. The rest of the Pis with the same ASMedia bridge (pi1–4, pi9, pi12, pijump2) are **ansible-lab-config #201**, which proposes a role (its PR #202 tracks it in that repo's docs). pi17 and pi18 still read `0x50005` under write load (under-voltage, ansible-lab-config #150) |
+| pi18's floor | **Still the 4 GiB floor**, waiting for its power supply (needs hands). Then `get_throttled` should stay `0x0` under load, and only then run "cvmfs: clients" with only pi18 |
+| Next | (1) homelab-opscontrolplane #157 (the whitelist page was ~9 h late on 11-22). (2) Pin `cvmfs_release_deb` instead of `latest`. (3) pi18's floor after its power fix. (4) The first rolling "Update System" on pvecluster2, Saturday 2026-12-05 06:00 MST. (5) homelab-opscontrolplane #159 (Loki `/ready`). (6) Cloud stays on hold (#27, #4, #34), then #23 |
 
 ## Since 2026-11-23
 
