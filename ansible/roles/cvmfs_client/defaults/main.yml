@@ -32,5 +32,9 @@ cvmfs_public_key_file: nix.hayweb.org.pub
 cvmfs_public_key_from_host: false
 
 # Release packages (spike S1 confirms URLs; override if cernvm moves them).
-cvmfs_release_deb: https://ecsft.cern.ch/dist/cvmfs/cvmfs-release/cvmfs-release-latest_all.deb
+# Pinned, not -latest: on 2026-11 CERN replaced latest (4.9 -> 5.1) and every
+# Debian host took it on its next run, rewriting cernvm.list, unreviewed.
+# 5.1 is byte-identical to latest on 2026-12-01 (sha256 af7c4dd9...).
+# Bump by hand: check the new file's sources.list and key first.
+cvmfs_release_deb: https://ecsft.cern.ch/dist/cvmfs/cvmfs-release/cvmfs-release_5.1_all.deb
 cvmfs_release_rpm: https://ecsft.cern.ch/dist/cvmfs/cvmfs-release/cvmfs-release-latest.noarch.rpm
